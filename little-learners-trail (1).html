@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Little Learners Trail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#8FDCD2;
+    --sky-bottom:#FFE7A8;
+    --paper:#FFFDF8;
+    --plum:#33283F;
+    --plum-soft:#5b4c6e;
+    --coral:#FF6F59;
+    --coral-dark:#E6543F;
+    --sun:#FFC93C;
+    --grass:#5FAE7F;
+    --grass-dark:#3B8B62;
+    --sky-line: rgba(255,255,255,0.55);
+    --focus: #2D6E7E;
+    --radius-lg: 28px;
+    --radius-md: 18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Quicksand',sans-serif;
+    color:var(--plum);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%) fixed;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{ font-family:'Baloo 2', sans-serif; }
+  button{ font-family:inherit; }
+  :focus-visible{ outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 18px;
+    position:sticky; top:0; z-index:50;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.35));
+    backdrop-filter: blur(6px);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand .logo{ font-size: 30px; }
+  .brand h1{ font-size: clamp(1.1rem, 3vw, 1.6rem); margin:0; color:var(--plum); }
+  .top-actions{ display:flex; gap:8px; }
+  .icon-btn{
+    border:none; background: var(--paper); width:52px; height:52px; border-radius: 50%;
+    font-size:22px; cursor:pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.08);
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .15s ease;
+  }
+  .icon-btn:hover{ transform: translateY(-2px) scale(1.05); }
+  .icon-btn:active{ transform: translateY(1px); }
+  .icon-btn[aria-pressed="true"]{ background: var(--coral); color:white; }
+
+  main{ max-width: 1000px; margin: 0 auto; padding: 10px 18px 60px; }
+
+  /* ---------- Home / Trail map ---------- */
+  .intro{ text-align:center; margin: 10px auto 18px; max-width: 640px; }
+  .intro h2{ font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 6px 0; color: var(--coral-dark); }
+  .intro p{ font-size: 1.05rem; color: var(--plum-soft); margin:4px 0; }
+  .tip{
+    display:inline-block; margin-top:8px; background: var(--paper); border-radius: 999px;
+    padding: 8px 18px; font-weight:600; box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+  }
+
+  .trailmap{
+    position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 640px;
+    border-radius: var(--radius-lg); overflow: hidden;
+    background:
+      radial-gradient(circle at 82% 12%, #FFF3C4 0 60px, transparent 61px),
+      linear-gradient(180deg, #BDEDE4 0%, #E8F7D8 55%, #DCEFC2 100%);
+    box-shadow: 0 12px 0 rgba(0,0,0,0.06), 0 20px 40px rgba(40,60,50,0.15);
+  }
+  .trailmap svg.bg{ position:absolute; inset:0; width:100%; height:100%; }
+  .stop{
+    position:absolute; transform: translate(-50%, -50%);
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    background:none; border:none; cursor:pointer; width: 26%; max-width: 160px;
+  }
+  .stop .signpost{
+    width: 100%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--paper); display:flex; align-items:center; justify-content:center;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+    border: 4px solid var(--grass);
+    transition: transform .18s ease, box-shadow .18s ease;
+    position:relative;
+  }
+  .stop:hover .signpost{ transform: translateY(-4px) scale(1.06); }
+  .stop:active .signpost{ transform: translateY(1px); }
+  .stop.done .signpost{ border-color: var(--sun); background: #FFF6DD; }
+  .stop .badge{
+    font-size: 12px; font-weight:700; background: var(--paper); padding: 3px 10px; border-radius: 999px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.08); color: var(--plum-soft);
+  }
+  .stop.done .badge{ background: var(--sun); color: var(--plum); }
+  .stop .check{
+    position:absolute; top:-6px; right:-6px; background: var(--grass-dark); color:white;
+    width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size: 14px; opacity:0; transform: scale(0.5); transition: all .2s ease;
+  }
+  .stop.done .check{ opacity:1; transform: scale(1); }
+
+  .mascot{
+    position:absolute; font-size: clamp(1.8rem, 5vw, 2.6rem);
+    transition: left 1.1s cubic-bezier(.4,1.4,.5,1), top 1.1s cubic-bezier(.4,1.4,.5,1);
+    filter: drop-shadow(0 4px 3px rgba(0,0,0,0.2));
+  }
+
+  .stars-readout{
+    text-align:center; margin-top: 14px; font-weight:700; font-size: 1.05rem; color: var(--plum-soft);
+  }
+
+  /* ---------- Activity sections ---------- */
+  .activity{ display:none; }
+  .activity.active{ display:block; animation: fadein .35s ease; }
+  @keyframes fadein{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+  .activity-head{
+    display:flex; align-items:center; gap:14px; margin: 6px 0 18px;
+  }
+  .back-btn{
+    border:none; background: var(--paper); border-radius: 999px; padding: 10px 18px;
+    font-weight:700; cursor:pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.08); font-size:1rem;
+  }
+  .back-btn:hover{ background:#fff; }
+  .activity-head h2{ margin:0; font-size: clamp(1.3rem,3.5vw,2rem); color: var(--coral-dark); }
+  .activity-progress{
+    margin-left:auto; font-weight:700; background: var(--paper); padding: 8px 14px; border-radius: 999px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.07); font-size:0.95rem;
+  }
+
+  /* Letters — flash cards */
+  .case-toggle{ display:flex; gap:8px; margin: 0 0 16px; justify-content:center; }
+  .case-toggle button{
+    border:none; background: var(--paper); padding: 8px 16px; border-radius: 999px; font-weight:700; cursor:pointer;
+  }
+  .case-toggle button[aria-pressed="true"]{ background: var(--coral); color:white; }
+
+  .flashcard-row{
+    display:flex; align-items:center; justify-content:center; gap:10px; margin: 6px 0 14px;
+  }
+  .nav-arrow{
+    border:none; background: var(--paper); width:56px; height:56px; border-radius:50%; flex:none;
+    font-size:26px; cursor:pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+    transition: transform .15s ease;
+  }
+  .nav-arrow:hover{ transform: translateY(-2px) scale(1.05); }
+  .nav-arrow:active{ transform: translateY(1px); }
+
+  .card-scene{ width: min(300px, 68vw); perspective: 1600px; }
+  .flashcard{
+    position:relative; width:100%; aspect-ratio: 3/4; cursor:pointer;
+    transform-style: preserve-3d; transition: transform .6s cubic-bezier(.5,1.4,.4,1);
+  }
+  .flashcard.flipped{ transform: rotateY(180deg); }
+  .card-face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius: 28px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.1), 0 20px 34px rgba(30,20,40,0.2);
+    border: 6px solid rgba(255,255,255,0.55);
+  }
+  .card-front{ transition: background .3s ease; }
+  .card-front .glyph-big{
+    font-family:'Baloo 2',sans-serif; font-size: clamp(4.6rem, 20vw, 7rem); color:#fff; line-height:1;
+    text-shadow: 0 5px 0 rgba(0,0,0,0.16);
+  }
+  .card-front .sparkle{ position:absolute; font-size:1.6rem; opacity:.9; }
+  .card-front .sparkle.s1{ top:14px; left:18px; }
+  .card-front .sparkle.s2{ bottom:16px; right:18px; }
+  .card-front .tap-hint{
+    position:absolute; bottom:14px; color:rgba(255,255,255,0.9); font-weight:700; font-size:0.85rem;
+  }
+  .card-back{ background: var(--paper); transform: rotateY(180deg); padding: 20px; text-align:center; }
+  .card-back .pic-badge{
+    width: 128px; height:128px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size: 4rem; margin-bottom: 14px; box-shadow: inset 0 0 0 6px rgba(255,255,255,0.65);
+  }
+  .card-back .word-pill{
+    font-family:'Baloo 2',sans-serif; font-weight:700; font-size: 1.35rem; color: var(--plum);
+    background: var(--sun); padding: 8px 22px; border-radius: 999px;
+  }
+
+  .card-progress{ max-width: 320px; margin: 0 auto 8px; text-align:center; }
+  .card-progress .label{ font-weight:700; color: var(--plum-soft); font-size:0.95rem; margin-bottom:6px; }
+  .progress-track{ height:10px; border-radius:999px; background: rgba(255,255,255,0.7); overflow:hidden; }
+  .progress-fill{ height:100%; background: var(--grass-dark); border-radius:999px; transition: width .3s ease; width:0%; }
+
+  .jump-heading{
+    text-align:center; font-weight:700; color: var(--plum-soft); margin: 26px 0 10px; font-size:0.95rem;
+  }
+  .grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; max-width: 700px; margin: 0 auto;
+  }
+  .tile{
+    aspect-ratio: 1; border:none; border-radius: 12px; background: var(--paper); cursor:pointer;
+    font-family:'Baloo 2',sans-serif; font-weight:700; font-size: 1.1rem;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.08); color: var(--plum); position:relative;
+    transition: transform .12s ease;
+  }
+  .tile:hover{ transform: translateY(-2px); }
+  .tile:active{ transform: translateY(1px); }
+  .tile.visited{ background: #FFF6DD; }
+  .tile.current{ box-shadow: 0 0 0 3px var(--coral), 0 3px 0 rgba(0,0,0,0.08); }
+  .tile .dot{
+    position:absolute; top:4px; right:5px; width:7px; height:7px; border-radius:50%;
+    background: var(--sun); opacity:0;
+  }
+  .tile.visited .dot{ opacity:1; }
+
+  /* Numbers */
+  .num-list{ display:flex; flex-direction:column; gap:14px; }
+  .num-row{
+    background: var(--paper); border-radius: var(--radius-md); padding: 14px 16px;
+    display:flex; align-items:center; gap:16px; box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+  }
+  .num-row.visited{ background:#FFF6DD; }
+  .num-digit{
+    font-family:'Baloo 2',sans-serif; font-size: 2rem; font-weight:800; border:none; cursor:pointer;
+    background: var(--coral); color:white; width: 56px; height:56px; border-radius: 16px; flex:none;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+  }
+  .num-objects{ display:flex; flex-wrap:wrap; gap:6px; }
+  .num-objects button{
+    border:none; background:none; cursor:pointer; font-size: 1.6rem; padding:2px;
+    transition: transform .12s ease;
+  }
+  .num-objects button:hover{ transform: scale(1.2); }
+
+  /* Shapes & colors */
+  .sub-tabs{ display:flex; gap:10px; margin-bottom: 18px; }
+  .sub-tabs button{
+    border:none; background: var(--paper); padding: 10px 20px; border-radius: 999px; font-weight:700; cursor:pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+  }
+  .sub-tabs button[aria-pressed="true"]{ background: var(--grass-dark); color:white; }
+  .subpane{ display:none; }
+  .subpane.active{ display:block; }
+  .shape-grid, .color-grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap:16px;
+  }
+  .shape-card, .color-card{
+    background: var(--paper); border:none; border-radius: 18px; padding: 16px 10px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:10px; font-weight:700;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.07); transition: transform .12s ease;
+  }
+  .shape-card:hover, .color-card:hover{ transform: translateY(-3px); }
+  .shape-card.visited, .color-card.visited{ background:#FFF6DD; }
+  .shape-vis{ width:64px; height:64px; }
+  .shape-circle{ border-radius:50%; background: var(--coral); }
+  .shape-square{ border-radius:6px; background: var(--sun); }
+  .shape-triangle{
+    width:0;height:0; background:none;
+    border-left:32px solid transparent; border-right:32px solid transparent; border-bottom:56px solid var(--grass-dark);
+  }
+  .shape-star{ background: none; color: var(--coral-dark); font-size: 56px; line-height:56px; }
+  .shape-heart{ background:none; color:#E4568C; font-size:56px; line-height:56px; }
+  .shape-rectangle{ width:80px; height:48px; border-radius:6px; background:#5B8FD9; }
+  .color-swatch{ width:64px; height:64px; border-radius:50%; box-shadow: inset 0 0 0 4px rgba(255,255,255,0.6); }
+
+  /* Words */
+  .word-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:16px; }
+  .word-card{
+    background: var(--paper); border:none; border-radius: 18px; padding: 18px; cursor:pointer; text-align:left;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.07); transition: transform .12s ease;
+  }
+  .word-card:hover{ transform: translateY(-3px); }
+  .word-card.visited{ background:#FFF6DD; }
+  .word-card .word{ font-family:'Baloo 2',sans-serif; font-size: 1.8rem; color: var(--coral-dark); }
+  .word-card .sentence{ margin-top:8px; font-weight:600; color: var(--plum-soft); }
+  .word-card .emoji{ font-size:1.6rem; }
+
+  /* Celebration overlay */
+  .overlay{
+    position: fixed; inset:0; background: rgba(51,40,63,0.55); display:none;
+    align-items:center; justify-content:center; z-index: 100; padding: 20px;
+  }
+  .overlay.show{ display:flex; }
+  .celebrate-card{
+    background: var(--paper); border-radius: var(--radius-lg); padding: 40px 30px; text-align:center;
+    max-width: 420px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+  .celebrate-card .stars{ font-size: 2.6rem; margin-bottom: 10px; }
+  .celebrate-card h2{ margin: 6px 0; color: var(--coral-dark); font-size: 1.8rem; }
+  .celebrate-card p{ color: var(--plum-soft); font-weight:600; }
+  .primary-btn{
+    margin-top: 16px; border:none; background: var(--coral); color:white; font-weight:800;
+    padding: 14px 26px; border-radius: 999px; font-size: 1.05rem; cursor:pointer;
+    box-shadow: 0 4px 0 var(--coral-dark); font-family:'Baloo 2',sans-serif;
+  }
+  .primary-btn:hover{ transform: translateY(-2px); }
+  .primary-btn:active{ transform: translateY(1px); }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  @media (max-width: 560px){
+    .activity-progress{ margin-left:0; }
+    .activity-head{ flex-wrap:wrap; }
+    .nav-arrow{ width:46px; height:46px; font-size:20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">🦊</span>
+    <h1>Little Learners Trail</h1>
+  </div>
+  <div class="top-actions">
+    <span class="tip" style="font-size:0.85rem; padding:6px 14px;">👩‍🏫 Teacher Rachel</span>
+    <button class="icon-btn" id="soundToggle" aria-pressed="true" title="Turn sound on or off">🔊</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- HOME / TRAIL MAP -->
+  <section id="home" class="activity active">
+    <div class="intro">
+      <h2>Welcome, Little Learner!</h2>
+      <p>Walk the trail to meet your letters, numbers, shapes, colors, and words.</p>
+      <span class="tip">🧭 New here? Start at Letters Meadow, then Number Grove, Shape &amp; Color Pond, and finish at Word Nest.</span>
+    </div>
+
+    <div class="trailmap" id="trailmap">
+      <svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M20,250 C90,270 90,200 160,190 C230,180 230,120 300,100 C340,88 360,60 380,40"
+              fill="none" stroke="#C7A26B" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 16"/>
+        <circle cx="345" cy="45" r="26" fill="#FFDE7A"/>
+        <ellipse cx="70" cy="270" rx="220" ry="40" fill="#CDEBB0" opacity="0.6"/>
+      </svg>
+
+      <button class="stop" id="stopLetters" style="left:16%; top:78%;" onclick="openActivity('letters')">
+        <span class="signpost">🔤<span class="check">✓</span></span>
+        <span class="badge" data-badge="letters">0/26</span>
+        Letters Meadow
+      </button>
+
+      <button class="stop" id="stopNumbers" style="left:42%; top:60%;" onclick="openActivity('numbers')">
+        <span class="signpost">🔢<span class="check">✓</span></span>
+        <span class="badge" data-badge="numbers">0/10</span>
+        Number Grove
+      </button>
+
+      <button class="stop" id="stopShapes" style="left:65%; top:38%;" onclick="openActivity('shapes')">
+        <span class="signpost">🔺<span class="check">✓</span></span>
+        <span class="badge" data-badge="shapes">0/12</span>
+        Shape &amp; Color Pond
+      </button>
+
+      <button class="stop" id="stopWords" style="left:86%; top:15%;" onclick="openActivity('words')">
+        <span class="signpost">📖<span class="check">✓</span></span>
+        <span class="badge" data-badge="words">0/10</span>
+        Word Nest
+      </button>
+
+      <div class="mascot" id="mascot" style="left:16%; top:78%;" aria-hidden="true">🦊</div>
+    </div>
+
+    <div class="stars-readout" id="starsReadout">⭐ 0 of 4 stops complete</div>
+  </section>
+
+  <!-- LETTERS -->
+  <section id="letters" class="activity">
+    <div class="activity-head">
+      <button class="back-btn" onclick="goHome()">← Trail</button>
+      <h2>🔤 Letters Meadow</h2>
+      <span class="activity-progress" data-progress="letters">0/26 letters</span>
+    </div>
+
+    <div class="case-toggle" role="group" aria-label="Letter case">
+      <button id="caseUpper" aria-pressed="true" onclick="setCase('upper')">ABC</button>
+      <button id="caseLower" aria-pressed="false" onclick="setCase('lower')">abc</button>
+    </div>
+
+    <div class="flashcard-row">
+      <button class="nav-arrow" onclick="prevCard()" aria-label="Previous letter">◀</button>
+      <div class="card-scene">
+        <div class="flashcard" id="flashcard" onclick="flipCard()" role="button" tabindex="0"
+             aria-label="Flash card. Tap to flip and reveal the picture."
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipCard();}">
+          <div class="card-face card-front" id="cardFront">
+            <span class="sparkle s1">✨</span>
+            <span class="glyph-big"></span>
+            <span class="sparkle s2">⭐</span>
+            <span class="tap-hint">Tap to flip!</span>
+          </div>
+          <div class="card-face card-back" id="cardBack">
+            <div class="pic-badge" id="picBadge"><span id="picEmoji">🍎</span></div>
+            <div class="word-pill" id="wordPill">Apple</div>
+          </div>
+        </div>
+      </div>
+      <button class="nav-arrow" onclick="nextCard()" aria-label="Next letter">▶</button>
+    </div>
+
+    <div class="card-progress">
+      <div class="label" id="cardLabel">Letter 1 of 26</div>
+      <div class="progress-track"><div class="progress-fill" id="cardProgressFill"></div></div>
+    </div>
+
+    <div class="jump-heading">Jump to a letter</div>
+    <div class="grid" id="letterGrid"></div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section id="numbers" class="activity">
+    <div class="activity-head">
+      <button class="back-btn" onclick="goHome()">← Trail</button>
+      <h2>🔢 Number Grove</h2>
+      <span class="activity-progress" data-progress="numbers">0/10 numbers</span>
+    </div>
+    <p class="stage-hint" style="margin-top:-6px;">Tap an apple to count it, then tap the number to hear it all together!</p>
+    <div class="num-list" id="numList"></div>
+  </section>
+
+  <!-- SHAPES & COLORS -->
+  <section id="shapes" class="activity">
+    <div class="activity-head">
+      <button class="back-btn" onclick="goHome()">← Trail</button>
+      <h2>🔺 Shape &amp; Color Pond</h2>
+      <span class="activity-progress" data-progress="shapes">0/12</span>
+    </div>
+    <div class="sub-tabs" role="tablist">
+      <button id="tabShapes" aria-pressed="true" onclick="setShapeTab('shapes')">Shapes</button>
+      <button id="tabColors" aria-pressed="false" onclick="setShapeTab('colors')">Colors</button>
+    </div>
+    <div class="subpane active" id="paneShapes">
+      <div class="shape-grid" id="shapeGrid"></div>
+    </div>
+    <div class="subpane" id="paneColors">
+      <div class="color-grid" id="colorGrid"></div>
+    </div>
+  </section>
+
+  <!-- WORDS -->
+  <section id="words" class="activity">
+    <div class="activity-head">
+      <button class="back-btn" onclick="goHome()">← Trail</button>
+      <h2>📖 Word Nest</h2>
+      <span class="activity-progress" data-progress="words">0/10 words</span>
+    </div>
+    <p class="stage-hint" style="margin-top:-6px;">Tap a word to hear it, then hear it used in a little sentence.</p>
+    <div class="word-grid" id="wordGrid"></div>
+  </section>
+
+</main>
+
+<div class="overlay" id="celebrateOverlay">
+  <div class="celebrate-card">
+    <div class="stars">⭐🎉⭐</div>
+    <h2>You walked the whole trail!</h2>
+    <p>Letters, numbers, shapes, colors, and words — you did it all!</p>
+    <button class="primary-btn" onclick="resetAll()">Walk it again</button>
+  </div>
+</div>
+
+<div class="sr-only" aria-live="polite" id="liveRegion"></div>
+
+<script>
+  /* ---------------- Speech: "Teacher Rachel" voice ---------------- */
+  let soundOn = true;
+  const canSpeak = 'speechSynthesis' in window;
+  let teacherVoice = null;
+  const VOICE_PRIORITY = [
+    'rachel','samantha','google uk english female','microsoft zira','victoria','karen',
+    'moira','tessa','fiona','aria','jenny','emma','joanna','salli','kimberly','susan','female'
+  ];
+  function pickTeacherVoice(){
+    if(!canSpeak) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if(!voices.length) return null;
+    const english = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    const pool = english.length ? english : voices;
+    for(const name of VOICE_PRIORITY){
+      const match = pool.find(v => v.name.toLowerCase().includes(name));
+      if(match) return match;
+    }
+    return pool[0];
+  }
+  if(canSpeak){
+    teacherVoice = pickTeacherVoice();
+    window.speechSynthesis.onvoiceschanged = () => { teacherVoice = pickTeacherVoice(); };
+  }
+  function speak(text){
+    document.getElementById('liveRegion').textContent = text;
+    if(!soundOn || !canSpeak) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.9; u.pitch = 1.08;
+    if(teacherVoice) u.voice = teacherVoice;
+    window.speechSynthesis.speak(u);
+  }
+  document.getElementById('soundToggle').addEventListener('click', function(){
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', soundOn);
+    this.textContent = soundOn ? '🔊' : '🔈';
+    if(!soundOn && canSpeak) window.speechSynthesis.cancel();
+  });
+
+  /* ---------------- Data ---------------- */
+  const LETTERS = [
+    ['A','Apple','🍎'], ['B','Ball','⚽'], ['C','Cat','🐱'], ['D','Dog','🐶'],
+    ['E','Elephant','🐘'], ['F','Fish','🐟'], ['G','Grapes','🍇'], ['H','Hat','🎩'],
+    ['I','Ice Cream','🍦'], ['J','Jellyfish','🪼'], ['K','Kite','🪁'], ['L','Lion','🦁'],
+    ['M','Moon','🌙'], ['N','Nest','🪺'], ['O','Orange','🍊'], ['P','Pig','🐷'],
+    ['Q','Queen','👸'], ['R','Rainbow','🌈'], ['S','Sun','☀️'], ['T','Tiger','🐯'],
+    ['U','Umbrella','☂️'], ['V','Van','🚐'], ['W','Whale','🐋'], ['X','X-ray','🩻'],
+    ['Y','Yo-yo','🪀'], ['Z','Zebra','🦓']
+  ];
+  const WORDS = [
+    ['the','I like the sun.','☀️'], ['and','Cats and dogs.','🐱🐶'], ['a','I see a star.','⭐'],
+    ['I','I can hop!','🐇'], ['see','I see a bird.','🐦'], ['go',"Let's go play!",'🎈'],
+    ['up','Look up high!','⬆️'], ['my','This is my ball.','⚽'], ['like','I like ice cream.','🍦'],
+    ['to','I like to run.','🏃']
+  ];
+  const SHAPES = [
+    ['circle','Circle','shape-circle'], ['square','Square','shape-square'],
+    ['triangle','Triangle','shape-triangle'], ['star','Star','shape-star','★'],
+    ['heart','Heart','shape-heart','♥'], ['rectangle','Rectangle','shape-rectangle']
+  ];
+  const COLORS = [
+    ['red','Red','#FF6F59'], ['orange','Orange','#FFA24C'], ['yellow','Yellow','#FFC93C'],
+    ['green','Green','#5FAE7F'], ['blue','Blue','#5B8FD9'], ['purple','Purple','#9A6FD9']
+  ];
+
+  /* ---------------- State (in-memory only) ---------------- */
+  const progress = {
+    letters: new Set(), numbers: new Set(), shapes: new Set(), words: new Set()
+  };
+  const TARGETS = { letters: 26, numbers: 10, shapes: 12, words: 10 };
+  let letterCase = 'upper';
+
+  /* ---------------- Build Letters: flash-card deck ---------------- */
+  const CARD_PALETTE = [
+    ['#FF6F59','#E6543F'], ['#5FAE7F','#3B8B62'], ['#5B8FD9','#3F6EB8'], ['#FFC93C','#E6AC1F'],
+    ['#9A6FD9','#7C4FC0'], ['#E4568C','#C63A6E'], ['#3AAFA9','#238F89'], ['#E67E22','#C86A15']
+  ];
+  let currentLetterIndex = 0;
+
+  const letterGrid = document.getElementById('letterGrid');
+  LETTERS.forEach(([L, word], i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tile';
+    btn.dataset.letter = L;
+    btn.innerHTML = `<span class="dot"></span><span class="glyph">${L}</span>`;
+    btn.setAttribute('aria-label', `Jump to letter ${L}, for ${word}`);
+    btn.addEventListener('click', () => renderCard(i));
+    letterGrid.appendChild(btn);
+  });
+
+  function renderCard(idx, announce = true){
+    currentLetterIndex = ((idx % LETTERS.length) + LETTERS.length) % LETTERS.length;
+    const [L, word, emoji] = LETTERS[currentLetterIndex];
+    const displayLetter = letterCase === 'upper' ? L : L.toLowerCase();
+    const [bg, bgDark] = CARD_PALETTE[currentLetterIndex % CARD_PALETTE.length];
+
+    const card = document.getElementById('flashcard');
+    card.classList.remove('flipped');
+    document.getElementById('cardFront').style.background = `linear-gradient(160deg, ${bg}, ${bgDark})`;
+    document.querySelector('#cardFront .glyph-big').textContent = displayLetter;
+    document.getElementById('picEmoji').textContent = emoji;
+    document.getElementById('picBadge').style.background = bg + '33';
+    document.getElementById('wordPill').textContent = word;
+
+    document.getElementById('cardLabel').textContent = `Letter ${currentLetterIndex + 1} of ${LETTERS.length}`;
+    document.getElementById('cardProgressFill').style.width = `${((currentLetterIndex + 1) / LETTERS.length) * 100}%`;
+
+    document.querySelectorAll('#letterGrid .tile').forEach((t, i2) => t.classList.toggle('current', i2 === currentLetterIndex));
+
+    if(announce) speak(displayLetter);
+  }
+
+  function flipCard(){
+    const card = document.getElementById('flashcard');
+    const flippingToBack = !card.classList.contains('flipped');
+    card.classList.toggle('flipped');
+    const [L, word] = LETTERS[currentLetterIndex];
+    if(flippingToBack){
+      speak(`${L} is for ${word}.`);
+      if(!progress.letters.has(L)){
+        progress.letters.add(L);
+        const tile = document.querySelector(`#letterGrid .tile[data-letter="${L}"]`);
+        if(tile) tile.classList.add('visited');
+        updateProgress('letters');
+      }
+    } else {
+      speak(letterCase === 'upper' ? L : L.toLowerCase());
+    }
+  }
+  function nextCard(){ renderCard(currentLetterIndex + 1); }
+  function prevCard(){ renderCard(currentLetterIndex - 1); }
+
+  /* swipe support for the flash card */
+  (function(){
+    const scene = document.querySelector('.card-scene');
+    let startX = null;
+    scene.addEventListener('touchstart', e => { startX = e.changedTouches[0].screenX; }, {passive:true});
+    scene.addEventListener('touchend', e => {
+      if(startX === null) return;
+      const dx = e.changedTouches[0].screenX - startX;
+      if(Math.abs(dx) > 40){ dx < 0 ? nextCard() : prevCard(); }
+      startX = null;
+    }, {passive:true});
+  })();
+
+  function setCase(mode){
+    letterCase = mode;
+    document.getElementById('caseUpper').setAttribute('aria-pressed', mode==='upper');
+    document.getElementById('caseLower').setAttribute('aria-pressed', mode==='lower');
+    document.querySelectorAll('#letterGrid .glyph').forEach((el, i) => {
+      const L = LETTERS[i][0];
+      el.textContent = mode === 'upper' ? L : L.toLowerCase();
+    });
+    renderCard(currentLetterIndex, false);
+  }
+
+  renderCard(0, false);
+
+  /* ---------------- Build Numbers ---------------- */
+  const numList = document.getElementById('numList');
+  for(let n = 1; n <= 10; n++){
+    const row = document.createElement('div');
+    row.className = 'num-row';
+    row.dataset.num = n;
+    const objectsHtml = Array.from({length:n}).map((_,i) =>
+      `<button aria-label="apple ${i+1}" data-i="${i+1}">🍎</button>`).join('');
+    row.innerHTML = `
+      <button class="num-digit" aria-label="Say the number ${n}">${n}</button>
+      <div class="num-objects">${objectsHtml}</div>
+    `;
+    row.querySelector('.num-digit').addEventListener('click', () => {
+      speak(`${n}!`);
+      progress.numbers.add(n);
+      row.classList.add('visited');
+      updateProgress('numbers');
+    });
+    row.querySelectorAll('.num-objects button').forEach(ob => {
+      ob.addEventListener('click', () => {
+        speak(ob.dataset.i);
+      });
+    });
+    numList.appendChild(row);
+  }
+
+  /* ---------------- Build Shapes & Colors ---------------- */
+  const shapeGrid = document.getElementById('shapeGrid');
+  SHAPES.forEach(([key, label, cls, glyph]) => {
+    const card = document.createElement('button');
+    card.className = 'shape-card';
+    card.innerHTML = glyph
+      ? `<div class="shape-vis ${cls}">${glyph}</div><span>${label}</span>`
+      : `<div class="shape-vis ${cls}"></div><span>${label}</span>`;
+    card.addEventListener('click', () => {
+      speak(label);
+      progress.shapes.add('s_'+key);
+      card.classList.add('visited');
+      updateProgress('shapes');
+    });
+    shapeGrid.appendChild(card);
+  });
+  const colorGrid = document.getElementById('colorGrid');
+  COLORS.forEach(([key, label, hex]) => {
+    const card = document.createElement('button');
+    card.className = 'color-card';
+    card.innerHTML = `<div class="color-swatch" style="background:${hex}"></div><span>${label}</span>`;
+    card.addEventListener('click', () => {
+      speak(label);
+      progress.shapes.add('c_'+key);
+      card.classList.add('visited');
+      updateProgress('shapes');
+    });
+    colorGrid.appendChild(card);
+  });
+  function setShapeTab(which){
+    document.getElementById('tabShapes').setAttribute('aria-pressed', which==='shapes');
+    document.getElementById('tabColors').setAttribute('aria-pressed', which==='colors');
+    document.getElementById('paneShapes').classList.toggle('active', which==='shapes');
+    document.getElementById('paneColors').classList.toggle('active', which==='colors');
+  }
+
+  /* ---------------- Build Words ---------------- */
+  const wordGrid = document.getElementById('wordGrid');
+  WORDS.forEach(([w, sentence, emoji]) => {
+    const card = document.createElement('button');
+    card.className = 'word-card';
+    card.innerHTML = `<div class="word">${w}</div><div class="sentence"><span class="emoji">${emoji}</span> ${sentence}</div>`;
+    card.addEventListener('click', () => {
+      speak(w);
+      setTimeout(() => speak(sentence), 750);
+      progress.words.add(w);
+      card.classList.add('visited');
+      updateProgress('words');
+    });
+    wordGrid.appendChild(card);
+  });
+
+  /* ---------------- Progress & Trail ---------------- */
+  const mascotPositions = [
+    {left:'16%', top:'78%'}, // start / letters
+    {left:'42%', top:'60%'}, // after letters -> numbers stop
+    {left:'65%', top:'38%'}, // after numbers -> shapes stop
+    {left:'86%', top:'15%'}, // after shapes -> words stop
+    {left:'86%', top:'15%'}  // all done
+  ];
+  function updateProgress(key){
+    const count = progress[key].size;
+    const target = TARGETS[key];
+    document.querySelector(`[data-badge="${key}"]`).textContent = `${count}/${target}`;
+    document.querySelector(`[data-progress="${key}"]`).textContent = `${count}/${target} ${key}`;
+    const stopEl = document.getElementById('stop' + key.charAt(0).toUpperCase() + key.slice(1));
+    const done = count >= target;
+    stopEl.classList.toggle('done', done);
+    refreshTrail();
+  }
+  function refreshTrail(){
+    const order = ['letters','numbers','shapes','words'];
+    const doneCount = order.filter(k => progress[k].size >= TARGETS[k]).length;
+    document.getElementById('starsReadout').textContent = `⭐ ${doneCount} of 4 stops complete`;
+    const pos = mascotPositions[doneCount];
+    const m = document.getElementById('mascot');
+    m.style.left = pos.left; m.style.top = pos.top;
+    if(doneCount === 4){
+      setTimeout(() => {
+        document.getElementById('celebrateOverlay').classList.add('show');
+        speak('Hooray! You walked the whole Little Learners Trail!');
+      }, 500);
+    }
+  }
+
+  /* ---------------- Navigation ---------------- */
+  function openActivity(id){
+    document.querySelectorAll('.activity').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+    if(id === 'letters') renderCard(currentLetterIndex);
+  }
+  function goHome(){ openActivity('home'); }
+  function resetAll(){
+    Object.keys(progress).forEach(k => progress[k].clear());
+    document.querySelectorAll('.tile, .num-row, .shape-card, .color-card, .word-card').forEach(el => el.classList.remove('visited'));
+    document.querySelectorAll('.stop').forEach(el => el.classList.remove('done'));
+    ['letters','numbers','shapes','words'].forEach(k => updateProgress(k));
+    document.getElementById('celebrateOverlay').classList.remove('show');
+    renderCard(0, false);
+    goHome();
+  }
+</script>
+</body>
+</html>
